@@ -1,0 +1,1844 @@
+PROMPT 1
+Problem Statement: Write a 2d graphics editor using * and  _.
+
+Write functions to draw a circle, rectangle, line, and triangle.
+You should be able to
+      add objects to the picture,
+      delete objects from the picture, and
+       modify objects in the picture.
+Use a 2d array of characters to store the picture.
+Write a function to display the picture.
+
+consider the above problem statement, and help me in completing the project, using C programming. 
+
+RESPONSE 1
+This is a very good mini-project for learning **2D graphics, arrays, structures, and menu-driven programming in C**.
+
+---
+
+# 1. Understanding the Project
+
+You need to create a **text-based graphics editor** using:
+
+* `*` → Drawn pixels
+* `_` → Empty pixels
+
+The picture will be stored in a **2D character array**.
+
+Example:
+
+```text
+____________________
+____*****___________
+____*___*___________
+____*****___________
+____________________
+```
+
+---
+
+# 2. Project Features
+
+The program should support:
+
+### 1. Add Objects
+
+* Rectangle
+* Line
+* Triangle
+* Circle
+
+### 2. Delete Objects
+
+Remove a shape from the picture.
+
+### 3. Modify Objects
+
+Change:
+
+* Position
+* Size
+
+### 4. Display Picture
+
+Print the 2D array.
+
+---
+
+# 3. Suggested Data Structures
+
+## Canvas
+
+```c
+#define ROWS 40
+#define COLS 80
+
+char canvas[ROWS][COLS];
+```
+
+---
+
+## Shape Structure
+
+Store all objects.
+
+```c
+typedef struct
+{
+    int id;
+    int type;
+
+    int x1, y1;
+    int x2, y2;
+
+    int radius;
+
+} Shape;
+```
+
+### Shape Types
+
+```c
+#define RECTANGLE 1
+#define LINE      2
+#define TRIANGLE  3
+#define CIRCLE    4
+```
+
+---
+
+## Shape List
+
+```c
+Shape shapes[100];
+int shapeCount = 0;
+```
+
+This helps in:
+
+* Delete
+* Modify
+* Redraw
+
+---
+
+# 4. Initialize Canvas
+
+```c
+void clearCanvas()
+{
+    int i,j;
+
+    for(i=0;i<ROWS;i++)
+    {
+        for(j=0;j<COLS;j++)
+        {
+            canvas[i][j]='_';
+        }
+    }
+}
+```
+
+---
+
+# 5. Display Function
+
+```c
+void displayCanvas()
+{
+    int i,j;
+
+    for(i=0;i<ROWS;i++)
+    {
+        for(j=0;j<COLS;j++)
+        {
+            printf("%c",canvas[i][j]);
+        }
+        printf("\n");
+    }
+}
+```
+
+---
+
+# 6. Draw Rectangle
+
+Parameters:
+
+```text
+(x1,y1)
+(x2,y2)
+```
+
+Example:
+
+```c
+void drawRectangle(int x1,int y1,int x2,int y2)
+{
+    int i;
+
+    for(i=x1;i<=x2;i++)
+    {
+        canvas[y1][i]='*';
+        canvas[y2][i]='*';
+    }
+
+    for(i=y1;i<=y2;i++)
+    {
+        canvas[i][x1]='*';
+        canvas[i][x2]='*';
+    }
+}
+```
+
+Output:
+
+```text
+********
+*______*
+*______*
+********
+```
+
+---
+
+# 7. Draw Line
+
+Using DDA Algorithm (easy version)
+
+```c
+void drawLine(int x1,int y1,int x2,int y2)
+{
+    int dx=x2-x1;
+    int dy=y2-y1;
+
+    int steps=abs(dx)>abs(dy)?abs(dx):abs(dy);
+
+    float xinc=(float)dx/steps;
+    float yinc=(float)dy/steps;
+
+    float x=x1;
+    float y=y1;
+
+    int i;
+
+    for(i=0;i<=steps;i++)
+    {
+        canvas[(int)y][(int)x]='*';
+
+        x+=xinc;
+        y+=yinc;
+    }
+}
+```
+
+---
+
+# 8. Draw Triangle
+
+Simple triangle:
+
+```c
+void drawTriangle(int x,int y,int height)
+{
+    int i,j;
+
+    for(i=0;i<height;i++)
+    {
+        for(j=0;j<=i;j++)
+        {
+            canvas[y+i][x+j]='*';
+        }
+    }
+}
+```
+
+Output:
+
+```text
+*
+**
+***
+****
+*****
+```
+
+---
+
+# 9. Draw Circle
+
+Using Circle Equation:
+
+[
+(x-h)^2+(y-k)^2=r^2
+]
+
+```c
+void drawCircle(int xc,int yc,int r)
+{
+    int x,y;
+
+    for(y=0;y<ROWS;y++)
+    {
+        for(x=0;x<COLS;x++)
+        {
+            int d=(x-xc)*(x-xc)
+                  +(y-yc)*(y-yc);
+
+            if(abs(d-r*r)<=r)
+            {
+                canvas[y][x]='*';
+            }
+        }
+    }
+}
+```
+
+---
+
+# 10. Add Object Function
+
+```c
+void addRectangle()
+{
+    Shape s;
+
+    s.id = shapeCount+1;
+    s.type = RECTANGLE;
+
+    printf("Enter x1 y1 x2 y2: ");
+    scanf("%d%d%d%d",
+          &s.x1,&s.y1,
+          &s.x2,&s.y2);
+
+    shapes[shapeCount++] = s;
+}
+```
+
+Similarly create:
+
+```c
+addLine()
+addTriangle()
+addCircle()
+```
+
+---
+
+# 11. Redraw Entire Picture
+
+Very important.
+
+Whenever:
+
+* delete
+* modify
+
+you should:
+
+1. Clear canvas
+2. Draw all stored shapes again
+
+```c
+void redraw()
+{
+    int i;
+
+    clearCanvas();
+
+    for(i=0;i<shapeCount;i++)
+    {
+        Shape s = shapes[i];
+
+        switch(s.type)
+        {
+            case RECTANGLE:
+                drawRectangle(
+                    s.x1,s.y1,
+                    s.x2,s.y2);
+                break;
+
+            case LINE:
+                drawLine(
+                    s.x1,s.y1,
+                    s.x2,s.y2);
+                break;
+
+            case CIRCLE:
+                drawCircle(
+                    s.x1,s.y1,
+                    s.radius);
+                break;
+        }
+    }
+}
+```
+
+---
+
+# 12. Delete Object
+
+```c
+void deleteShape(int id)
+{
+    int i;
+
+    for(i=0;i<shapeCount;i++)
+    {
+        if(shapes[i].id==id)
+        {
+            int j;
+
+            for(j=i;j<shapeCount-1;j++)
+            {
+                shapes[j]=shapes[j+1];
+            }
+
+            shapeCount--;
+            break;
+        }
+    }
+
+    redraw();
+}
+```
+
+---
+
+# 13. Modify Object
+
+Example:
+
+```c
+void modifyRectangle(int id)
+{
+    int i;
+
+    for(i=0;i<shapeCount;i++)
+    {
+        if(shapes[i].id==id)
+        {
+            printf("New x1 y1 x2 y2 : ");
+
+            scanf("%d%d%d%d",
+                  &shapes[i].x1,
+                  &shapes[i].y1,
+                  &shapes[i].x2,
+                  &shapes[i].y2);
+
+            break;
+        }
+    }
+
+    redraw();
+}
+```
+
+---
+
+# 14. Menu Driven Program
+
+```c
+int main()
+{
+    int choice;
+
+    clearCanvas();
+
+    while(1)
+    {
+        printf("\n1.Add Rectangle");
+        printf("\n2.Add Line");
+        printf("\n3.Add Triangle");
+        printf("\n4.Add Circle");
+        printf("\n5.Delete Shape");
+        printf("\n6.Modify Shape");
+        printf("\n7.Display");
+        printf("\n8.Exit");
+
+        printf("\nChoice: ");
+        scanf("%d",&choice);
+
+        switch(choice)
+        {
+            case 1:
+                addRectangle();
+                redraw();
+                break;
+
+            case 2:
+                addLine();
+                redraw();
+                break;
+
+            case 3:
+                addTriangle();
+                redraw();
+                break;
+
+            case 4:
+                addCircle();
+                redraw();
+                break;
+
+            case 5:
+            {
+                int id;
+                printf("Enter ID:");
+                scanf("%d",&id);
+                deleteShape(id);
+                break;
+            }
+
+            case 6:
+                /* modify */
+                break;
+
+            case 7:
+                displayCanvas();
+                break;
+
+            case 8:
+                return 0;
+        }
+    }
+}
+```
+
+---
+
+# Viva Questions You May Be Asked
+
+1. Why use a 2D array?
+
+   * To represent pixels of the drawing area.
+
+2. Why store shapes separately?
+
+   * To support delete and modify operations.
+
+3. Why redraw after deleting?
+
+   * Because the canvas must be reconstructed from the remaining objects.
+
+4. Which concepts of C are used?
+
+   * Arrays
+   * Structures
+   * Functions
+   * Loops
+   * Switch-case
+   * Menu-driven programming
+
+5. What graphics algorithms are used?
+
+   * DDA Line Drawing Algorithm
+   * Circle Equation Method
+
+For a college project, I would recommend implementing **object IDs + redraw mechanism + DDA line drawing**, because that makes the project look much more complete and professional than simply drawing directly onto the array.
+
+PROMPT 2
+confine all the code snippets and give it in one single code.
+
+RESPONSE 2
+Below is a complete **single-file C program** that implements a basic 2D graphics editor using a 2D character array. It supports:
+
+* Draw Rectangle
+* Draw Line (DDA Algorithm)
+* Draw Triangle
+* Draw Circle
+* Add Shapes
+* Delete Shapes
+* Modify Shapes
+* Display Canvas
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
+
+#define ROWS 40
+#define COLS 80
+#define MAX_SHAPES 100
+
+#define RECTANGLE 1
+#define LINE      2
+#define TRIANGLE  3
+#define CIRCLE    4
+
+char canvas[ROWS][COLS];
+
+typedef struct
+{
+    int id;
+    int type;
+
+    int x1, y1;
+    int x2, y2;
+
+    int radius;
+    int height;
+
+} Shape;
+
+Shape shapes[MAX_SHAPES];
+int shapeCount = 0;
+
+/* -------------------- Canvas Functions -------------------- */
+
+void clearCanvas()
+{
+    int i, j;
+
+    for(i = 0; i < ROWS; i++)
+    {
+        for(j = 0; j < COLS; j++)
+        {
+            canvas[i][j] = '_';
+        }
+    }
+}
+
+void displayCanvas()
+{
+    int i, j;
+
+    for(i = 0; i < ROWS; i++)
+    {
+        for(j = 0; j < COLS; j++)
+        {
+            printf("%c", canvas[i][j]);
+        }
+        printf("\n");
+    }
+}
+
+/* -------------------- Drawing Functions -------------------- */
+
+void drawRectangle(int x1, int y1, int x2, int y2)
+{
+    int i;
+
+    if(x1 < 0 || y1 < 0 || x2 >= COLS || y2 >= ROWS)
+        return;
+
+    for(i = x1; i <= x2; i++)
+    {
+        canvas[y1][i] = '*';
+        canvas[y2][i] = '*';
+    }
+
+    for(i = y1; i <= y2; i++)
+    {
+        canvas[i][x1] = '*';
+        canvas[i][x2] = '*';
+    }
+}
+
+void drawLine(int x1, int y1, int x2, int y2)
+{
+    int dx = x2 - x1;
+    int dy = y2 - y1;
+
+    int steps = abs(dx) > abs(dy) ? abs(dx) : abs(dy);
+
+    float xInc = (float)dx / steps;
+    float yInc = (float)dy / steps;
+
+    float x = x1;
+    float y = y1;
+
+    int i;
+
+    for(i = 0; i <= steps; i++)
+    {
+        int xi = (int)(x + 0.5);
+        int yi = (int)(y + 0.5);
+
+        if(xi >= 0 && xi < COLS && yi >= 0 && yi < ROWS)
+        {
+            canvas[yi][xi] = '*';
+        }
+
+        x += xInc;
+        y += yInc;
+    }
+}
+
+void drawTriangle(int x, int y, int height)
+{
+    int i, j;
+
+    for(i = 0; i < height; i++)
+    {
+        for(j = 0; j <= i; j++)
+        {
+            if((y + i) < ROWS && (x + j) < COLS)
+            {
+                canvas[y + i][x + j] = '*';
+            }
+        }
+    }
+}
+
+void drawCircle(int xc, int yc, int r)
+{
+    int x, y;
+
+    for(y = 0; y < ROWS; y++)
+    {
+        for(x = 0; x < COLS; x++)
+        {
+            int d = (x - xc) * (x - xc) +
+                    (y - yc) * (y - yc);
+
+            if(abs(d - r * r) <= r)
+            {
+                canvas[y][x] = '*';
+            }
+        }
+    }
+}
+
+/* -------------------- Redraw Function -------------------- */
+
+void redraw()
+{
+    int i;
+
+    clearCanvas();
+
+    for(i = 0; i < shapeCount; i++)
+    {
+        Shape s = shapes[i];
+
+        switch(s.type)
+        {
+            case RECTANGLE:
+                drawRectangle(s.x1, s.y1, s.x2, s.y2);
+                break;
+
+            case LINE:
+                drawLine(s.x1, s.y1, s.x2, s.y2);
+                break;
+
+            case TRIANGLE:
+                drawTriangle(s.x1, s.y1, s.height);
+                break;
+
+            case CIRCLE:
+                drawCircle(s.x1, s.y1, s.radius);
+                break;
+        }
+    }
+}
+
+/* -------------------- Add Shape Functions -------------------- */
+
+void addRectangle()
+{
+    Shape s;
+
+    s.id = shapeCount + 1;
+    s.type = RECTANGLE;
+
+    printf("Enter x1 y1 x2 y2: ");
+    scanf("%d %d %d %d",
+          &s.x1, &s.y1,
+          &s.x2, &s.y2);
+
+    shapes[shapeCount++] = s;
+
+    printf("Rectangle Added. ID = %d\n", s.id);
+}
+
+void addLine()
+{
+    Shape s;
+
+    s.id = shapeCount + 1;
+    s.type = LINE;
+
+    printf("Enter x1 y1 x2 y2: ");
+    scanf("%d %d %d %d",
+          &s.x1, &s.y1,
+          &s.x2, &s.y2);
+
+    shapes[shapeCount++] = s;
+
+    printf("Line Added. ID = %d\n", s.id);
+}
+
+void addTriangle()
+{
+    Shape s;
+
+    s.id = shapeCount + 1;
+    s.type = TRIANGLE;
+
+    printf("Enter starting x y and height: ");
+    scanf("%d %d %d",
+          &s.x1, &s.y1,
+          &s.height);
+
+    shapes[shapeCount++] = s;
+
+    printf("Triangle Added. ID = %d\n", s.id);
+}
+
+void addCircle()
+{
+    Shape s;
+
+    s.id = shapeCount + 1;
+    s.type = CIRCLE;
+
+    printf("Enter center x center y radius: ");
+    scanf("%d %d %d",
+          &s.x1, &s.y1,
+          &s.radius);
+
+    shapes[shapeCount++] = s;
+
+    printf("Circle Added. ID = %d\n", s.id);
+}
+
+/* -------------------- Delete Shape -------------------- */
+
+void deleteShape(int id)
+{
+    int i, j;
+    int found = 0;
+
+    for(i = 0; i < shapeCount; i++)
+    {
+        if(shapes[i].id == id)
+        {
+            found = 1;
+
+            for(j = i; j < shapeCount - 1; j++)
+            {
+                shapes[j] = shapes[j + 1];
+            }
+
+            shapeCount--;
+            break;
+        }
+    }
+
+    if(found)
+    {
+        printf("Shape Deleted.\n");
+        redraw();
+    }
+    else
+    {
+        printf("Shape ID Not Found.\n");
+    }
+}
+
+/* -------------------- Modify Shape -------------------- */
+
+void modifyShape(int id)
+{
+    int i;
+
+    for(i = 0; i < shapeCount; i++)
+    {
+        if(shapes[i].id == id)
+        {
+            switch(shapes[i].type)
+            {
+                case RECTANGLE:
+                    printf("Enter new x1 y1 x2 y2: ");
+                    scanf("%d %d %d %d",
+                          &shapes[i].x1,
+                          &shapes[i].y1,
+                          &shapes[i].x2,
+                          &shapes[i].y2);
+                    break;
+
+                case LINE:
+                    printf("Enter new x1 y1 x2 y2: ");
+                    scanf("%d %d %d %d",
+                          &shapes[i].x1,
+                          &shapes[i].y1,
+                          &shapes[i].x2,
+                          &shapes[i].y2);
+                    break;
+
+                case TRIANGLE:
+                    printf("Enter new x y height: ");
+                    scanf("%d %d %d",
+                          &shapes[i].x1,
+                          &shapes[i].y1,
+                          &shapes[i].height);
+                    break;
+
+                case CIRCLE:
+                    printf("Enter new center x center y radius: ");
+                    scanf("%d %d %d",
+                          &shapes[i].x1,
+                          &shapes[i].y1,
+                          &shapes[i].radius);
+                    break;
+            }
+
+            redraw();
+            printf("Shape Modified.\n");
+            return;
+        }
+    }
+
+    printf("Shape ID Not Found.\n");
+}
+
+/* -------------------- List Shapes -------------------- */
+
+void listShapes()
+{
+    int i;
+
+    printf("\nStored Shapes:\n");
+
+    for(i = 0; i < shapeCount; i++)
+    {
+        printf("ID = %d, Type = %d\n",
+               shapes[i].id,
+               shapes[i].type);
+    }
+}
+
+/* -------------------- Main Function -------------------- */
+
+int main()
+{
+    int choice;
+    int id;
+
+    clearCanvas();
+
+    while(1)
+    {
+        printf("\n========== 2D GRAPHICS EDITOR ==========\n");
+        printf("1. Add Rectangle\n");
+        printf("2. Add Line\n");
+        printf("3. Add Triangle\n");
+        printf("4. Add Circle\n");
+        printf("5. Delete Shape\n");
+        printf("6. Modify Shape\n");
+        printf("7. Display Canvas\n");
+        printf("8. List Shapes\n");
+        printf("9. Exit\n");
+        printf("Enter Choice: ");
+
+        scanf("%d", &choice);
+
+        switch(choice)
+        {
+            case 1:
+                addRectangle();
+                redraw();
+                break;
+
+            case 2:
+                addLine();
+                redraw();
+                break;
+
+            case 3:
+                addTriangle();
+                redraw();
+                break;
+
+            case 4:
+                addCircle();
+                redraw();
+                break;
+
+            case 5:
+                printf("Enter Shape ID: ");
+                scanf("%d", &id);
+                deleteShape(id);
+                break;
+
+            case 6:
+                printf("Enter Shape ID: ");
+                scanf("%d", &id);
+                modifyShape(id);
+                break;
+
+            case 7:
+                displayCanvas();
+                break;
+
+            case 8:
+                listShapes();
+                break;
+
+            case 9:
+                printf("Exiting...\n");
+                return 0;
+
+            default:
+                printf("Invalid Choice!\n");
+        }
+    }
+
+    return 0;
+}
+```
+
+### Sample Compilation
+
+```bash
+gcc graphics_editor.c -o graphics_editor
+./graphics_editor
+```
+
+### Concepts Covered
+
+* 2D Arrays
+* Structures
+* Functions
+* Menu-Driven Programming
+* DDA Line Drawing Algorithm
+* Shape Storage and Management
+* Add / Delete / Modify Operations
+* Dynamic Redrawing of the Canvas
+
+This version is suitable for a typical **Data Structures / C Programming mini-project** submission.
+
+
+PROMPT 3
+it would be better if we added the coloured output in the output section, kindly change the code accordingly.
+
+RESPONSE 3
+Yes. Adding **colored output** will make the project look much more like a real graphics editor during demonstration.
+
+Since you're using a console application, we can use **ANSI Escape Codes** to color different shapes.
+
+### Idea
+
+Instead of drawing only `'*'`, store a **color code** for each pixel and display it in different colors:
+
+| Shape       | Color         |
+| ----------- | ------------- |
+| Rectangle   | Red           |
+| Line        | Green         |
+| Triangle    | Blue          |
+| Circle      | Yellow        |
+| Empty Space | `_` (Default) |
+
+---
+
+## Step 1: Add a Color Canvas
+
+Add this global array along with the existing canvas:
+
+```c
+int colorCanvas[ROWS][COLS];
+```
+
+---
+
+## Step 2: Define Colors
+
+Add at the top:
+
+```c
+#define RESET   "\033[0m"
+
+#define RED     "\033[31m"
+#define GREEN   "\033[32m"
+#define YELLOW  "\033[33m"
+#define BLUE    "\033[34m"
+```
+
+---
+
+## Step 3: Update clearCanvas()
+
+```c
+void clearCanvas()
+{
+    int i,j;
+
+    for(i=0;i<ROWS;i++)
+    {
+        for(j=0;j<COLS;j++)
+        {
+            canvas[i][j]='_';
+            colorCanvas[i][j]=0;
+        }
+    }
+}
+```
+
+---
+
+## Step 4: Shape Colors
+
+Add:
+
+```c
+#define RECTANGLE_COLOR 1
+#define LINE_COLOR      2
+#define TRIANGLE_COLOR  3
+#define CIRCLE_COLOR    4
+```
+
+---
+
+## Step 5: Modify Drawing Functions
+
+### Rectangle
+
+Replace:
+
+```c
+canvas[y1][i]='*';
+```
+
+with
+
+```c
+canvas[y1][i]='*';
+colorCanvas[y1][i]=RECTANGLE_COLOR;
+```
+
+Do this for every rectangle pixel.
+
+---
+
+### Line
+
+Replace:
+
+```c
+canvas[yi][xi]='*';
+```
+
+with
+
+```c
+canvas[yi][xi]='*';
+colorCanvas[yi][xi]=LINE_COLOR;
+```
+
+---
+
+### Triangle
+
+Replace:
+
+```c
+canvas[y+i][x+j]='*';
+```
+
+with
+
+```c
+canvas[y+i][x+j]='*';
+colorCanvas[y+i][x+j]=TRIANGLE_COLOR;
+```
+
+---
+
+### Circle
+
+Replace:
+
+```c
+canvas[y][x]='*';
+```
+
+with
+
+```c
+canvas[y][x]='*';
+colorCanvas[y][x]=CIRCLE_COLOR;
+```
+
+---
+
+## Step 6: Colored Display Function
+
+Replace the old display function with:
+
+```c
+void displayCanvas()
+{
+    int i,j;
+
+    for(i=0;i<ROWS;i++)
+    {
+        for(j=0;j<COLS;j++)
+        {
+            if(canvas[i][j]=='_')
+            {
+                printf("_");
+            }
+            else
+            {
+                switch(colorCanvas[i][j])
+                {
+                    case RECTANGLE_COLOR:
+                        printf(RED "*");
+                        break;
+
+                    case LINE_COLOR:
+                        printf(GREEN "*");
+                        break;
+
+                    case TRIANGLE_COLOR:
+                        printf(BLUE "*");
+                        break;
+
+                    case CIRCLE_COLOR:
+                        printf(YELLOW "*");
+                        break;
+
+                    default:
+                        printf("*");
+                }
+
+                printf(RESET);
+            }
+        }
+
+        printf("\n");
+    }
+}
+```
+
+---
+
+## Example Output
+
+```text
+________________________________________
+
+    Red Rectangle
+
+        Green Line
+
+ Blue Triangle
+
+             Yellow Circle
+
+________________________________________
+```
+
+(Actual terminal output will show colors.)
+
+---
+
+## Extra Feature for Higher Marks
+
+Instead of assigning colors automatically, let the user choose a color while creating a shape.
+
+Add to `Shape`:
+
+```c
+int color;
+```
+
+When adding a shape:
+
+```c
+printf("Choose Color:\n");
+printf("1.Red\n");
+printf("2.Green\n");
+printf("3.Blue\n");
+printf("4.Yellow\n");
+
+scanf("%d",&s.color);
+```
+
+Then use:
+
+```c
+colorCanvas[y][x] = s.color;
+```
+
+This gives:
+
+* Shape drawing
+* Shape editing
+* Shape deletion
+* User-defined colors
+
+which makes the project look much closer to a miniature CAD/paint program and usually earns better project evaluation marks.
+
+
+PROMPT 3
+give the altered code in one single code now.
+
+RESPONSE 3
+Below is a **complete single-file C program** with **colored output support** using ANSI escape sequences. Each shape is drawn in a different color:
+
+* Rectangle → Red
+* Line → Green
+* Triangle → Blue
+* Circle → Yellow
+
+> Works directly on Linux, macOS, VS Code terminal, CodeBlocks, and modern Windows terminals that support ANSI colors.
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
+
+#define ROWS 40
+#define COLS 80
+#define MAX_SHAPES 100
+
+/* ANSI COLORS */
+#define RESET   "\033[0m"
+#define RED     "\033[31m"
+#define GREEN   "\033[32m"
+#define YELLOW  "\033[33m"
+#define BLUE    "\033[34m"
+
+/* Shape Types */
+#define RECTANGLE 1
+#define LINE      2
+#define TRIANGLE  3
+#define CIRCLE    4
+
+/* Pixel Colors */
+#define RECTANGLE_COLOR 1
+#define LINE_COLOR      2
+#define TRIANGLE_COLOR  3
+#define CIRCLE_COLOR    4
+
+char canvas[ROWS][COLS];
+int colorCanvas[ROWS][COLS];
+
+typedef struct
+{
+    int id;
+    int type;
+
+    int x1, y1;
+    int x2, y2;
+
+    int radius;
+    int height;
+
+} Shape;
+
+Shape shapes[MAX_SHAPES];
+int shapeCount = 0;
+
+/* ------------------------------------------------ */
+/* CANVAS FUNCTIONS                                 */
+/* ------------------------------------------------ */
+
+void clearCanvas()
+{
+    int i, j;
+
+    for(i = 0; i < ROWS; i++)
+    {
+        for(j = 0; j < COLS; j++)
+        {
+            canvas[i][j] = '_';
+            colorCanvas[i][j] = 0;
+        }
+    }
+}
+
+void displayCanvas()
+{
+    int i, j;
+
+    printf("\n");
+
+    for(i = 0; i < ROWS; i++)
+    {
+        for(j = 0; j < COLS; j++)
+        {
+            if(canvas[i][j] == '_')
+            {
+                printf("_");
+            }
+            else
+            {
+                switch(colorCanvas[i][j])
+                {
+                    case RECTANGLE_COLOR:
+                        printf(RED "*");
+                        break;
+
+                    case LINE_COLOR:
+                        printf(GREEN "*");
+                        break;
+
+                    case TRIANGLE_COLOR:
+                        printf(BLUE "*");
+                        break;
+
+                    case CIRCLE_COLOR:
+                        printf(YELLOW "*");
+                        break;
+
+                    default:
+                        printf("*");
+                }
+
+                printf(RESET);
+            }
+        }
+        printf("\n");
+    }
+}
+
+/* ------------------------------------------------ */
+/* DRAWING FUNCTIONS                                */
+/* ------------------------------------------------ */
+
+void drawRectangle(int x1, int y1, int x2, int y2)
+{
+    int i;
+
+    if(x1 < 0 || y1 < 0 || x2 >= COLS || y2 >= ROWS)
+        return;
+
+    for(i = x1; i <= x2; i++)
+    {
+        canvas[y1][i] = '*';
+        canvas[y2][i] = '*';
+
+        colorCanvas[y1][i] = RECTANGLE_COLOR;
+        colorCanvas[y2][i] = RECTANGLE_COLOR;
+    }
+
+    for(i = y1; i <= y2; i++)
+    {
+        canvas[i][x1] = '*';
+        canvas[i][x2] = '*';
+
+        colorCanvas[i][x1] = RECTANGLE_COLOR;
+        colorCanvas[i][x2] = RECTANGLE_COLOR;
+    }
+}
+
+void drawLine(int x1, int y1, int x2, int y2)
+{
+    int dx = x2 - x1;
+    int dy = y2 - y1;
+
+    int steps = abs(dx) > abs(dy) ? abs(dx) : abs(dy);
+
+    float xInc = (float)dx / steps;
+    float yInc = (float)dy / steps;
+
+    float x = x1;
+    float y = y1;
+
+    int i;
+
+    for(i = 0; i <= steps; i++)
+    {
+        int xi = (int)(x + 0.5);
+        int yi = (int)(y + 0.5);
+
+        if(xi >= 0 && xi < COLS &&
+           yi >= 0 && yi < ROWS)
+        {
+            canvas[yi][xi] = '*';
+            colorCanvas[yi][xi] = LINE_COLOR;
+        }
+
+        x += xInc;
+        y += yInc;
+    }
+}
+
+void drawTriangle(int x, int y, int height)
+{
+    int i, j;
+
+    for(i = 0; i < height; i++)
+    {
+        for(j = 0; j <= i; j++)
+        {
+            if((y + i) < ROWS &&
+               (x + j) < COLS)
+            {
+                canvas[y + i][x + j] = '*';
+                colorCanvas[y + i][x + j] = TRIANGLE_COLOR;
+            }
+        }
+    }
+}
+
+void drawCircle(int xc, int yc, int r)
+{
+    int x, y;
+
+    for(y = 0; y < ROWS; y++)
+    {
+        for(x = 0; x < COLS; x++)
+        {
+            int d =
+                (x - xc) * (x - xc) +
+                (y - yc) * (y - yc);
+
+            if(abs(d - r * r) <= r)
+            {
+                canvas[y][x] = '*';
+                colorCanvas[y][x] = CIRCLE_COLOR;
+            }
+        }
+    }
+}
+
+/* ------------------------------------------------ */
+/* REDRAW ALL OBJECTS                               */
+/* ------------------------------------------------ */
+
+void redraw()
+{
+    int i;
+
+    clearCanvas();
+
+    for(i = 0; i < shapeCount; i++)
+    {
+        Shape s = shapes[i];
+
+        switch(s.type)
+        {
+            case RECTANGLE:
+                drawRectangle(
+                    s.x1,
+                    s.y1,
+                    s.x2,
+                    s.y2
+                );
+                break;
+
+            case LINE:
+                drawLine(
+                    s.x1,
+                    s.y1,
+                    s.x2,
+                    s.y2
+                );
+                break;
+
+            case TRIANGLE:
+                drawTriangle(
+                    s.x1,
+                    s.y1,
+                    s.height
+                );
+                break;
+
+            case CIRCLE:
+                drawCircle(
+                    s.x1,
+                    s.y1,
+                    s.radius
+                );
+                break;
+        }
+    }
+}
+
+/* ------------------------------------------------ */
+/* ADD SHAPES                                       */
+/* ------------------------------------------------ */
+
+void addRectangle()
+{
+    Shape s;
+
+    s.id = shapeCount + 1;
+    s.type = RECTANGLE;
+
+    printf("Enter x1 y1 x2 y2: ");
+    scanf("%d %d %d %d",
+          &s.x1,
+          &s.y1,
+          &s.x2,
+          &s.y2);
+
+    shapes[shapeCount++] = s;
+
+    printf("Rectangle Added (ID=%d)\n", s.id);
+}
+
+void addLine()
+{
+    Shape s;
+
+    s.id = shapeCount + 1;
+    s.type = LINE;
+
+    printf("Enter x1 y1 x2 y2: ");
+    scanf("%d %d %d %d",
+          &s.x1,
+          &s.y1,
+          &s.x2,
+          &s.y2);
+
+    shapes[shapeCount++] = s;
+
+    printf("Line Added (ID=%d)\n", s.id);
+}
+
+void addTriangle()
+{
+    Shape s;
+
+    s.id = shapeCount + 1;
+    s.type = TRIANGLE;
+
+    printf("Enter starting x y and height: ");
+    scanf("%d %d %d",
+          &s.x1,
+          &s.y1,
+          &s.height);
+
+    shapes[shapeCount++] = s;
+
+    printf("Triangle Added (ID=%d)\n", s.id);
+}
+
+void addCircle()
+{
+    Shape s;
+
+    s.id = shapeCount + 1;
+    s.type = CIRCLE;
+
+    printf("Enter center x center y radius: ");
+    scanf("%d %d %d",
+          &s.x1,
+          &s.y1,
+          &s.radius);
+
+    shapes[shapeCount++] = s;
+
+    printf("Circle Added (ID=%d)\n", s.id);
+}
+
+/* ------------------------------------------------ */
+/* DELETE SHAPE                                     */
+/* ------------------------------------------------ */
+
+void deleteShape(int id)
+{
+    int i, j;
+    int found = 0;
+
+    for(i = 0; i < shapeCount; i++)
+    {
+        if(shapes[i].id == id)
+        {
+            found = 1;
+
+            for(j = i; j < shapeCount - 1; j++)
+            {
+                shapes[j] = shapes[j + 1];
+            }
+
+            shapeCount--;
+            break;
+        }
+    }
+
+    if(found)
+    {
+        redraw();
+        printf("Shape Deleted.\n");
+    }
+    else
+    {
+        printf("Shape ID Not Found.\n");
+    }
+}
+
+/* ------------------------------------------------ */
+/* MODIFY SHAPE                                     */
+/* ------------------------------------------------ */
+
+void modifyShape(int id)
+{
+    int i;
+
+    for(i = 0; i < shapeCount; i++)
+    {
+        if(shapes[i].id == id)
+        {
+            switch(shapes[i].type)
+            {
+                case RECTANGLE:
+                    printf("Enter new x1 y1 x2 y2: ");
+                    scanf("%d %d %d %d",
+                          &shapes[i].x1,
+                          &shapes[i].y1,
+                          &shapes[i].x2,
+                          &shapes[i].y2);
+                    break;
+
+                case LINE:
+                    printf("Enter new x1 y1 x2 y2: ");
+                    scanf("%d %d %d %d",
+                          &shapes[i].x1,
+                          &shapes[i].y1,
+                          &shapes[i].x2,
+                          &shapes[i].y2);
+                    break;
+
+                case TRIANGLE:
+                    printf("Enter new x y height: ");
+                    scanf("%d %d %d",
+                          &shapes[i].x1,
+                          &shapes[i].y1,
+                          &shapes[i].height);
+                    break;
+
+                case CIRCLE:
+                    printf("Enter new center x center y radius: ");
+                    scanf("%d %d %d",
+                          &shapes[i].x1,
+                          &shapes[i].y1,
+                          &shapes[i].radius);
+                    break;
+            }
+
+            redraw();
+            printf("Shape Modified.\n");
+            return;
+        }
+    }
+
+    printf("Shape ID Not Found.\n");
+}
+
+/* ------------------------------------------------ */
+/* LIST SHAPES                                      */
+/* ------------------------------------------------ */
+
+void listShapes()
+{
+    int i;
+
+    printf("\nStored Shapes:\n");
+
+    if(shapeCount == 0)
+    {
+        printf("No Shapes Present.\n");
+        return;
+    }
+
+    for(i = 0; i < shapeCount; i++)
+    {
+        printf("ID = %d  Type = %d\n",
+               shapes[i].id,
+               shapes[i].type);
+    }
+}
+
+/* ------------------------------------------------ */
+/* MAIN                                             */
+/* ------------------------------------------------ */
+
+int main()
+{
+    int choice;
+    int id;
+
+    clearCanvas();
+
+    while(1)
+    {
+        printf("\n");
+        printf("====================================\n");
+        printf("      2D GRAPHICS EDITOR\n");
+        printf("====================================\n");
+        printf("1. Add Rectangle\n");
+        printf("2. Add Line\n");
+        printf("3. Add Triangle\n");
+        printf("4. Add Circle\n");
+        printf("5. Delete Shape\n");
+        printf("6. Modify Shape\n");
+        printf("7. Display Canvas\n");
+        printf("8. List Shapes\n");
+        printf("9. Exit\n");
+        printf("Enter Choice: ");
+
+        scanf("%d", &choice);
+
+        switch(choice)
+        {
+            case 1:
+                addRectangle();
+                redraw();
+                break;
+
+            case 2:
+                addLine();
+                redraw();
+                break;
+
+            case 3:
+                addTriangle();
+                redraw();
+                break;
+
+            case 4:
+                addCircle();
+                redraw();
+                break;
+
+            case 5:
+                printf("Enter Shape ID: ");
+                scanf("%d", &id);
+                deleteShape(id);
+                break;
+
+            case 6:
+                printf("Enter Shape ID: ");
+                scanf("%d", &id);
+                modifyShape(id);
+                break;
+
+            case 7:
+                displayCanvas();
+                break;
+
+            case 8:
+                listShapes();
+                break;
+
+            case 9:
+                printf("Thank You!\n");
+                return 0;
+
+            default:
+                printf("Invalid Choice!\n");
+        }
+    }
+
+    return 0;
+}
+```
+
+For an even more impressive project demo, you can enhance this further with:
+
+1. Filled rectangles/circles.
+2. User-selectable colors for each shape.
+3. Saving/loading drawings from a file.
+4. Cursor-based drawing using arrow keys.
+5. Windows console color support (`SetConsoleTextAttribute`) alongside ANSI colors.
+
+
+
+
+
